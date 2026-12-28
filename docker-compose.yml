@@ -1,0 +1,91 @@
+# ==============================================================================
+# ForgeBase – Docker Compose (Fertiges Image über GHCR)
+# ==============================================================================
+# Schnellstart:
+#   1. cp .env.example .env
+#   2. In der .env mindestens POSTGRES_PASSWORD, SECRET_KEY und HTTPS_HOSTS anpassen
+#   3. Starten: docker compose up -d
+#   4. Im Browser öffnen: http://<SERVER-IP>:89 bzw. https://<SERVER-IP>:8443
+# ==============================================================================
+
+services:
+  forgebase:
+    image: ghcr.io/redimmortal895/forgebase:latest
+    container_name: forgebase
+    restart: unless-stopped
+    environment:
+      # Datenbankverbindung (muss zum Passwort & DB-Namen im Service "db" passen)
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-BITTE_AENDERN_SicheresDbPasswort}@db:5432/${POSTGRES_DB:-forgebase}
+
+      # WICHTIG: Vor dem Produktivstart unbedingt auf einen langen, zufälligen Wert ändern!
+      # Beispiel zum Erzeugen: openssl rand -hex 32
+      SECRET_KEY: ${SECRET_KEY:-BITTE_AENDERN_LangerZufaelligerSchluesselMindestens32Zeichen}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-10080}
+
+      # Kommagetrennte Hostnamen / LAN-IPs für das automatische lokale HTTPS-Zertifikat
+      # (wichtig für Web NFC & Kamera-Scanner am Smartphone – bitte eigene Server-IP ergänzen)
+      HTTPS_HOSTS: ${HTTPS_HOSTS:-localhost,forgebase.local}
+
+      # Zeitzone für Zeitstempel, Wartungspläne & Backups
+      TZ: ${TZ:-Europe/Berlin}
+    ports:
+      # Weboberfläche (HTTP & HTTPS) – bei Port-Konflikten links anpassen
+      - "${FRONTEND_PORT:-89}:80"
+      - "${FRONTEND_HTTPS_PORT:-8443}:443"
+      # Optional direkter Backend-API-Port (normalerweise nicht nötig, da über Port 89/8443 erreichbar):
+      # - "${BACKEND_PORT:-8090}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    volumes:
+      # Persistente Uploads (Bilder, 3D-Modelle, Dokumente, Backups)
+      - forgebase_uploads:/app/uploads
+      # Persistente Anwendungsdaten (z. B. für optionale lokale Daten/Exporte)
+      - forgebase_data:/app/data
+      # Persistente lokale Root-CA & HTTPS-Zertifikate
+      - forgebase_certs:/etc/nginx/certs
+      # Optional externer Speicher (z. B. USB-Stick, 2. Festplatte oder Host-NAS-Mount):
+      # In .env z. B. FORGEBASE_EXTERNAL_STORAGE=/mnt/usb setzen und in ForgeBase unter
+      # Einstellungen -> System -> Speicherorte "/app/external/..." auswählen.
+      - ${FORGEBASE_EXTERNAL_STORAGE:-forgebase_external}:/app/external
+      # Optional eigene TLS-Zertifikate (fullchain.pem & privkey.pem) statt lokaler CA einbinden:
+      # - ./certs:/etc/nginx/custom-certs:ro
+    networks:
+      - forgebase-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: forgebase-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-forgebase}
+      POSTGRES_USER: postgres
+      # WICHTIG: Vor dem Start ändern (muss mit POSTGRES_PASSWORD oben übereinstimmen!)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-BITTE_AENDERN_SicheresDbPasswort}
+    volumes:
+      - forgebase_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-forgebase}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - forgebase-network
+
+volumes:
+  forgebase_db_data:
+  forgebase_uploads:
+  forgebase_data:
+  forgebase_certs:
+  forgebase_external:
+
+networks:
+  forgebase-network:
+    driver: bridge
