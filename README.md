@@ -70,7 +70,7 @@ Behalte den Überblick über alle Filamente, Harze und Verbrauchsmaterialien –
 
 Plane Druckaufträge und Fertigungsplatten übersichtlich über deine gesamte Druckerflotte.
 
-![Fertigungsplanung und Geräte-Timeline](docs/screenshots/fertigung-timeline.png)
+![Fertigungsplanung und Geräte-Timeline](docs/screenshots/fertigung-timeline.jpg)
 
 * **Visuelle Geräte-Zeitleiste:** Umschaltbar zwischen **24 Std.**, **3 Tage** und **7 Tage** mit aktueller Zeitlinie und Auslastungsanzeige.
 * **Drag & Drop & Auto-Planung:** Ungeplante Jobs direkt aus der Warteschlange auf freie Drucker ziehen oder automatisch verteilen lassen.
