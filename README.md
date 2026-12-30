@@ -20,10 +20,11 @@ Verwalte Druckerflotte, Live-Monitoring, Kameras, Material- & Filamentlager, 3D-
 - [Hauptfunktionen im Detail](#hauptfunktionen-im-detail)
   - [1. Geräteverwaltung, Live-Monitoring & Flotten-Auslastung](#1-geräteverwaltung-live-monitoring--flotten-auslastung)
   - [2. Material- & Filamentlager mit QR-/Barcode-Scanner](#2-material---filamentlager-mit-qr-barcode-scanner)
-  - [3. Fertigungsplanung & Druck-Timeline](#3-fertigungsplanung--druck-timeline)
-  - [4. Modellplattform / 3D-Modelldatenbank](#4-modellplattform--3d-modelldatenbank)
+  - [3. Fertigungsplanung & Druck-Timeline](#3-fertigungsplanung--druck-timeline-plugin-aufträge--fertigung)
+  - [4. Modellplattform / 3D-Modelldatenbank](#4-modellplattform--3d-modelldatenbank-plugin-modelldatenbank)
   - [5. Kalkulation, Gemeinkosten, Amortisation & Aufträge](#5-kalkulation-gemeinkosten-amortisation--aufträge)
-  - [6. Dashboard 2.0, Plugins, Home Assistant & Mobile](#6-dashboard-20-plugins-home-assistant--mobile)
+  - [6. Dashboard 2.0, Home Assistant (Steckdosen-Kopplung) & Plugins](#6-dashboard-20-home-assistant-steckdosen-kopplung--plugins)
+- [Verfügbare Plugins & Module (`PLUGINS.md`)](./PLUGINS.md)
 - [Unterstützte Drucker & Integrationen](#unterstützte-drucker--integrationen)
 - [Schnellstart mit Docker Compose](#schnellstart-mit-docker-compose)
 - [Update](#update)
@@ -34,7 +35,11 @@ Verwalte Druckerflotte, Live-Monitoring, Kameras, Material- & Filamentlager, 3D-
 
 Wer mehr als einen 3D-Drucker betreibt, kennt das Problem: Druckerstatus in verschiedenen Weboberflächen, Filamentbestände in Tabellen, 3D-Dateien verstreut auf dem NAS und Preiskalkulationen aus dem Bauch heraus.
 
-**ForgeBase** bündelt den gesamten Werkstatt-Workflow in einer modernen, selbstgehosteten Webanwendung – mit sauberer Trennung über ein **modulares Plugin-System** (nicht benötigte Bereiche wie Aufträge, Modelldatenbank oder Home Assistant lassen sich einfach ausblenden), vollem **Light- & Dark-Mode** sowie responsiver Bedienung für **Desktop, Tablet und Smartphone**.
+**ForgeBase** bündelt den gesamten Werkstatt-Workflow in einer modernen, selbstgehosteten Webanwendung – mit vollem **Light- & Dark-Mode** sowie responsiver Bedienung für **Desktop, Tablet und Smartphone**.
+
+> [!TIP]
+> **Modular durch Plugins:** Viele Bereiche (z. B. *Dashboard*, *Modelldatenbank*, *Wartung & Reparaturen*, *Aufträge & Fertigung*, *Home Assistant* oder *OrcaSlicer*) lassen sich jederzeit unter **Konfiguration → Plugins** nach Bedarf ein- und ausschalten – ohne Datenverlust.  
+> 👉 **[Alle verfügbaren Plugins & Module im Überblick (`PLUGINS.md`)](./PLUGINS.md)**
 
 ---
 
@@ -48,7 +53,7 @@ Alle 3D-Drucker (und optional weitere Werkstattgeräte) werden zentral mit Statu
 
 * **Flotten-Übersicht & Überwachungsmonitor:** Live-Status, Temperaturen (Düse, Bett, Bauraum), Fortschritt, Restzeit, AMS-/Materialstation-Slots sowie integrierte **Live-Kamerastreams** direkt im Browser.
 * **Detaillierte Geräte-Stammdaten:** Werkzeugköpfe, Filamentdurchmesser (`1,75 mm` / `2,85 mm`), Hauptslicer, Bauraum- & Hardware-Ausstattung (Einhausung, Bauraumheizung, AMS/Multimaterial-Station, Filament-Trockner, gehärtete Düse, Luftfilter) sowie Temperatur-Limits.
-* **Wartungspläne & Logbuch:** Wartungsintervalle nach Betriebsstunden, Reparatur- & Wartungshistorie inkl. Ersatzteil- und Kosten-Dokumentation.
+* **Wartungspläne & Logbuch** *(optionales Plugin [Wartung & Reparaturen](./PLUGINS.md#optionale-funktions-module))*: Wartungsintervalle nach Betriebsstunden, Reparatur- & Wartungshistorie inkl. Ersatzteil- und Kosten-Dokumentation.
 
 ![Geräte-Details und Hardware-Ausstattung](docs/screenshots/geraet-hardware-details.png)
 
@@ -66,9 +71,9 @@ Behalte den Überblick über alle Filamente, Harze und Verbrauchsmaterialien –
 
 ---
 
-### 3. Fertigungsplanung & Druck-Timeline
+### 3. Fertigungsplanung & Druck-Timeline *(Plugin: Aufträge & Fertigung)*
 
-Plane Druckaufträge und Fertigungsplatten übersichtlich über deine gesamte Druckerflotte.
+Plane Druckaufträge und Fertigungsplatten übersichtlich über deine gesamte Druckerflotte *(über das Modul [Aufträge & Fertigung](./PLUGINS.md#kernmodule) aktivierbar – im Modus „Unternehmen“ standardmäßig an)*.
 
 ![Fertigungsplanung und Geräte-Timeline](docs/screenshots/fertigung-timeline.jpg)
 
@@ -78,9 +83,9 @@ Plane Druckaufträge und Fertigungsplatten übersichtlich über deine gesamte Dr
 
 ---
 
-### 4. Modellplattform / 3D-Modelldatenbank
+### 4. Modellplattform / 3D-Modelldatenbank *(Plugin: Modelldatenbank)*
 
-Organisiere deine `.stl`-, `.3mf`-, `.obj`- und Projektdateien wie auf einer eigenen, privaten Printables-/MakerWorld-Plattform – direkt auf deinem lokalen Speicher, **SMB/NAS** oder **WebDAV**.
+Organisiere deine `.stl`-, `.3mf`-, `.obj`- und Projektdateien wie auf einer eigenen, privaten Printables-/MakerWorld-Plattform – direkt auf deinem lokalen Speicher, **SMB/NAS** oder **WebDAV** *(aktivierbar unter Konfiguration → Plugins → [Modelldatenbank](./PLUGINS.md#optionale-funktions-module))*.
 
 ![Modellplattform und 3D-Modelldatenbank](docs/screenshots/modellplattform.jpg)
 
@@ -104,10 +109,14 @@ Kalkuliere realistische Selbstkosten und Angebotspreise statt Pi-mal-Daumen – 
 
 ---
 
-### 6. Dashboard 2.0, Plugins, Home Assistant & Mobile
+### 6. Dashboard 2.0, Home Assistant (Steckdosen-Kopplung) & Plugins
 
-* **Frei konfigurierbares Dashboard 2.0:** Frei positionierbare & skalierbare Kacheln, 8 Live-Widgets (Geräte-Multi-Status, Live-Druckstatus, Warteschlange, Deadlines, Nachbestell-Warnung, Wartungen, Werkstatt-Notiz/Checkliste, Schnellaktionen), eigene Kacheln und Bereichs-Rahmen mit Überschrift.
-* **Home-Assistant-Integration:** Schaltsteckdosen je Gerät (mit **Druckjob-Schutz** gegen versehentliches Abschalten während eines aktiven Drucks und zyklusfreier Steckdosen-Kopplung) sowie Einbindung von Leistungs- (`W`) und Energie-Sensoren (`kWh`).
+* **Frei konfigurierbares Dashboard 2.0** *(Plugin: [Dashboard](./PLUGINS.md#optionale-funktions-module))*: Frei positionierbare & skalierbare Kacheln, 8 Live-Widgets (Geräte-Multi-Status, Live-Druckstatus, Warteschlange, Deadlines, Nachbestell-Warnung, Wartungen, Werkstatt-Notiz/Checkliste, Schnellaktionen), eigene Kacheln und Bereichs-Rahmen mit Überschrift.
+* **Home Assistant & gekoppelte Schaltsteckdosen** *(Plugin: [Home Assistant](./PLUGINS.md#-home-assistant-home_assistant))*:
+  * Schalte **Smart-Steckdosen** für Hauptdrucker, AMS/Materialstation, Trockner oder Licht direkt aus ForgeBase.
+  * **Steckdosen untereinander koppeln:** Verknüpfe z. B. die Drucker-Steckdose mit der AMS- oder Trockner-Steckdose (*Master → Folge* oder *bidirektional*, zyklusfrei gegen Schalt-Schleifen gesichert), sodass zusammengehörige Geräte gemeinsam schalten.
+  * **Druckjob-Schutz & Live-Verbrauch:** Schützt laufende Drucke vor versehentlichem Abschalten (Bestätigungsdialog mit genauer Liste aller betroffenen Steckdosen) und bindet Leistungs- (`W`) sowie Energie-Sensoren (`kWh`) direkt ein.
+* **Weitere Module & Integrationen:** z. B. **OrcaSlicer-Plugin**, **3D-Geometrie-Analyse** und **Wartung & Reparaturen** – 👉 **[komplette Übersicht in `PLUGINS.md`](./PLUGINS.md)**.
 * **Benutzerverwaltung, Backups & Updates:** Rollenbasiertes Rechtesystem, automatische PostgreSQL-Backups und integrierte Software-Update-Prüfung gegen die öffentlichen Releases.
 * **Desktop, Tablet & Smartphone:** Touch-optimiertes Tablet-Layout und fokussierter Werkstatt-Modus für Smartphones – inkl. automatisch erzeugter lokaler HTTPS-Zertifikate für Kamera-Scanner & Web-NFC.
 
